@@ -36,15 +36,15 @@ Needs a website on SolumFlow's CMS, its dev environment, **production builds tha
 2. Put `{ "branch": "<that name>" }` in `.solumflow/release.json` and commit it. It is the one file of the release that goes into git.
 3. Save each page, item, menu or settings with `cms_release_save_document`. It sends the whole content, so read the release first (`cms_release_read`).
 4. Has the client a draft of their own of the same page, read it with `cms_release_customer_draft`. Merge what fits into the release, leave the rest standing, and say which with `cms_release_mark_customer_draft`.
-5. Merge the branch into `dev`, and `dev` into `main`, both with a merge commit and never a squash: SolumFlow looks for the commit the client reviewed in the production build, and a squash loses it. The production build then waits.
+5. Is there a loose change on `main` that the administrator has not put live yet, wait until that is done: the client's approval would put it live too. Then merge `main` into `dev`, so the client reviews what goes live. Merge the branch into `dev`, and `dev` into `main`, all with a merge commit and never a squash: SolumFlow looks for the commit the client reviewed in the production build, and a squash loses it. The production build then waits.
 6. `cms_release_ready_for_review` with the commit of `dev`. SolumFlow builds it on the dev environment and tells the client.
 7. The client's remarks come back as tasks in the website's project. Open the release again for the same branch (`cms_release_open`), work them in, and go through steps 3 to 6 once more.
 8. After the client approved it and the site is live: remove `.solumflow/release.json` from `dev` and `main`.
 
 ### Direct
 
-1. Make the change on a branch and run the project's checks.
-2. Before anything goes to `main`: does it hold the code of a release that is not live? That is any release that is not finished, whatever its status, also one the client sent back. **Then do not merge.** What waits on `main` goes live as a whole: the administrator would put the release live without the client's approval, and the client's approval would put your change live without anybody having looked at it. Take the change along in the release, or leave the pull request open until the release is live. Was the last release rolled back, its code is still in `main`: that is reverted there first.
+1. Make the change on a branch from `main`, not from `dev` (`dev` may hold a release), and run the project's checks.
+2. Before anything goes to `main`: does `main` hold the code of a release that is not live? That is any release that is not finished, whatever its status, also one the client sent back. **Then do not merge.** What waits on `main` goes live as a whole: the administrator would put the release live without the client's approval, and the client's approval would put your change live without anybody having looked at it. Take the change along in the release, or leave the pull request open until the release is live, and tell the administrator not to merge it before then. Was the last release rolled back, its code is still in `main`: that is reverted there first.
 3. Production builds wait: merge it to `main`. A merge goes live at once: open the pull request and leave it.
 4. Ask the administrator to put it live, or to merge the pull request, with the message below.
 
@@ -92,7 +92,7 @@ Een AI zet op deze site een wijziging klaar en zet haar nooit zelf live, ook nie
 Een merge naar `main`:
 
 - gaat meteen live. Een AI pusht of merget daarom nooit naar `main`: zij opent een pull request en laat die staan.
-- gaat niet live: de productiebuild wacht tot iemand haar in SolumFlow live zet. Een AI mag mergen als de controles groen zijn en er op `main` geen release wacht die nog niet live is (ook geen teruggestuurde of teruggedraaide), en vraagt daarna de beheerder.
+- gaat niet live: de productiebuild wacht tot iemand haar in SolumFlow live zet. Een AI mag mergen als de controles groen zijn en er op `main` geen release wacht die nog niet live is (ook geen teruggestuurde of teruggedraaide), en vraagt daarna de beheerder. Alleen een spoedreparatie die al live staat, mag er dan bij.
 
 Meld een wijziging pas als live wanneer zij op het adres van de site te zien is.
 <!-- /solumflow:livegang -->
