@@ -73,7 +73,7 @@ Read `references/pages.md` for the code of every page. The pages:
 
 Plus one route that the cart and checkout talk to (`createShopRouteHandler`), and `app/sitemap.ts`.
 
-**Before the first build: building without the API.** Follow `references/building-without-the-api.md`: put `.solumflow/` in `.gitignore`, write the block into the site's `AGENTS.md` (create the file when it is missing) and make `CLAUDE.md` point to it, take the copy with `npx @solumflow-app/crm-client snapshot`, and from then on build, start and test with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json`. Never build in a loop against SolumFlow. A refusal for speed (`rate_limited`) means: read `details.help`, wait `Retry-After`, and do not ask again at once.
+**Before the first build: building without the API.** Follow `references/building-without-the-api.md`: keep the copy out of git, write the block into the site's `AGENTS.md` (create the file when it is missing) and make `CLAUDE.md` point to it, take the copy with `npx @solumflow-app/crm-client snapshot`, and from then on build, start and test with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json`. Never build in a loop against SolumFlow. A refusal for speed (`rate_limited`) means: read `details.help`, wait `Retry-After`, and do not ask again at once.
 
 Write a page for the general terms and the return policy on the site itself, and link it from the footer and from the checkout. Take the text from the owner; if they have none, make a clearly marked draft and tell them it needs their (or their lawyer's) review. Do not invent legal claims, delivery times or return periods.
 
@@ -113,11 +113,13 @@ While Stripe is still in test mode:
 
 Tell them what is left, plainly: switch Stripe to live in the app, deploy the site, check that the webhook address points at the deployed site, place one small real order, and refund it. You do not switch anything to live.
 
+**After that, every change to the shop's code goes the same way: you prepare it, a person puts it live.** Read `references/how-a-change-goes-live.md` before you change a shop that is live, and write its block into the site's `AGENTS.md`. On many sites a merge to `main` goes live by itself; there you leave the pull request open.
+
 ## Closing report
 
 Short, in the person's language:
 
-- what is live on the site and which pages exist;
+- which pages exist, and what of it is live and what stands ready for somebody to put live;
 - what you set up in SolumFlow (products, shipping, discounts, webhook);
 - that the site builds from a local copy, how many requests `snapshot` made, and that the rule is in the site's `AGENTS.md`;
 - the result of `check_shop_readiness` and of `run_test_order`;

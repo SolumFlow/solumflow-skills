@@ -1,0 +1,93 @@
+# How a change goes live
+
+**You prepare a change; a person puts it live.** That holds for the content and for the code, for a small repair as much as for a new page, and also when somebody in the conversation asks you to do it yourself: say what is ready and who puts it live, and stop there.
+
+- **A release** (code and content together, reviewed by the client) goes live when the client approves it in SolumFlow.
+- **A loose change to the code**, with no new content, is put live by the administrator in SolumFlow, and by nobody else.
+
+So on a site that is live you never run `vercel --prod`, `vercel promote`, `vercel rollback` or `vercel alias`, never press the same thing in the hosting's dashboard or call its API for it, and never switch on the setting that gives a new production build the domain by itself ("Auto-assign Custom Production Domains" at Vercel). No tool of the SolumFlow MCP server puts a site live either; do not look for a way around that.
+
+## First: does a merge go live by itself?
+
+It decides how far you may go, so find it out before the first change and write the answer in the site's `AGENTS.md` (the block below).
+
+- **Production builds wait.** SolumFlow has set up the site's dev environment (`dev.<the site's domain>`). A merge to `main` then makes a production build that waits, without the domain, until somebody puts it live in SolumFlow. You may merge to `main` once the project's own checks are green.
+- **A merge goes live at once.** Any other site: the host gives every build of `main` the domain. **There a merge to `main`, or a push to it, is putting the change live, so you do neither.** Push a branch, open a pull request, and leave the merge to the person who manages the site.
+
+Not sure which of the two: ask the person who manages the site, and until they answer treat it as the second. A dev environment is set up by SolumFlow's administrator, not by you, and not at Vercel by hand.
+
+A site that has never been online has nothing to protect yet. Its first deploy is still the owner's.
+
+## Which route
+
+Ask this first for every change, and say which one you take.
+
+| Route | For | You prepare | Who puts it live |
+| --- | --- | --- | --- |
+| **With review** | anything a visitor sees, and every change with new content | the code on `dev`, the content in a release | the client, by approving the release in SolumFlow |
+| **Direct** | a small or invisible change to the code, no content | the change on `main`, or a pull request where a merge goes live at once | the administrator |
+| **Emergency** | something is broken on the live site | the repair on a branch from the commit that is live | the administrator |
+
+### With review
+
+Needs a website on SolumFlow's CMS, its dev environment, and the tools `cms_release_*` of the MCP server. Is one of them missing, say which. The change then goes as a pull request, and the content as ordinary drafts.
+
+1. Work on a branch and give the release the name of that branch: `cms_release_open` with a title the client understands ("Nieuwe assortimentpagina"). A website has one unfinished release at a time.
+2. Put `{ "branch": "<that name>" }` in `.solumflow/release.json` and commit it. It is the one file of the release that goes into git.
+3. Save each page, item, menu or settings with `cms_release_save_document`. It sends the whole content, so read the release first (`cms_release_read`).
+4. Has the client a draft of their own of the same page, read it with `cms_release_customer_draft`. Merge what fits into the release, leave the rest standing, and say which with `cms_release_mark_customer_draft`.
+5. Merge the branch into `dev`, and `dev` into `main`: the production build then waits, with what the client is going to see in it.
+6. `cms_release_ready_for_review` with the commit of `dev`. SolumFlow builds it on the dev environment and tells the client.
+7. The client's remarks come back as tasks in the website's project. Open the release again for the same branch (`cms_release_open`), work them in, and go through steps 3 to 6 once more.
+8. After the client approved it and the site is live: remove `.solumflow/release.json` from `dev` and `main`.
+
+### Direct
+
+1. Make the change on a branch and run the project's checks.
+2. Production builds wait: merge it to `main`. A merge goes live at once: open the pull request and leave it.
+3. Is a release with the client for review, or going live? Then `main` already holds that release, and SolumFlow refuses a loose change until it is done. Take the change along in the release, or wait.
+4. Ask the administrator to put it live, with the message below.
+
+### Emergency
+
+1. Is the site down or selling wrong, say first that the administrator can put the previous production build back. That needs no new code.
+2. Branch from the commit that is live, not from `main`: `main` may hold a release nobody approved. The administrator can see in the hosting which commit that is.
+3. Repair only what is broken, run the checks, push the branch, and ask the administrator to make a production build of it and put that one live.
+4. Bring the repair into `main` and `dev` afterwards, so the next release holds it. Where a merge goes live at once, that is a pull request again.
+
+## Asking for it
+
+Write it so that somebody who did not follow the work can decide. In the person's language, for example:
+
+> De wijziging staat klaar, maar is nog niet live.
+>
+> Wat er verandert: het telefoonnummer onderaan elke pagina is aan te tikken op een telefoon.
+> Waar het staat: commit `3f9c2ab` op `main`; de productiebuild wacht.
+> Nagekeken: typecontrole, linter en build zijn groen, en ik heb de pagina lokaal bekeken.
+>
+> De beheerder kan haar in SolumFlow live zetten.
+
+Never report a change as live because it is merged. It is live when the person who puts it live says so, or when you see it on the site's own address.
+
+## The block in the site's `AGENTS.md`
+
+Later agents work in this repository without this skill, so the rule goes in the site itself. Write the block below into `AGENTS.md` the way `building-without-the-api.md` says for its own block: between its two markers, replaced and not added a second time, with `CLAUDE.md` pointing to `AGENTS.md`. Keep one of the two lines under "Een merge naar `main`", the one that is true for this site, and change it when SolumFlow sets up the dev environment.
+
+```markdown
+<!-- solumflow:livegang -->
+## Live zetten doet een mens
+
+Een AI zet op deze site een wijziging klaar en zet haar nooit zelf live, ook niet als iemand daarom vraagt en ook niet bij spoed.
+
+- Een release (code en inhoud samen) gaat live als de klant haar in SolumFlow accordeert.
+- Een losse codewijziging zet alleen de beheerder live.
+- Dus nooit `vercel --prod`, `vercel promote`, `vercel rollback` of `vercel alias`, en niet hetzelfde via het dashboard of de API van de hosting.
+
+Een merge naar `main`:
+
+- gaat meteen live. Een AI pusht of merget daarom nooit naar `main`: zij opent een pull request en laat die staan.
+- gaat niet live: de productiebuild wacht tot iemand haar in SolumFlow live zet. Een AI mag mergen als de controles groen zijn, en vraagt daarna de beheerder.
+
+Meld een wijziging pas als live wanneer zij op het adres van de site te zien is.
+<!-- /solumflow:livegang -->
+```

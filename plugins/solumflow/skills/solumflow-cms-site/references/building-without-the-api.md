@@ -14,7 +14,7 @@ It needs `@solumflow-app/crm-client` 0.31.0 or later: the `snapshot` command and
 
 - Take the copy before the first local build, and again when the catalogue or the pages changed in a way the build must show.
 - `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json` in front of `build`, `start` and every test run on this machine.
-- `.solumflow/` goes in `.gitignore`. The copy shows prices as they were when it was taken: fine for building and testing, never for the live site.
+- The copy stays out of git (`.gitignore`, below). It shows prices as they were when it was taken: fine for building and testing, never for the live site.
 - In CI: `snapshot` once, then `build`. One round per run.
 - On Vercel (or any host that builds the live site): no copy. The live site reads SolumFlow, cached, and the webhook clears it.
 - Never run a build in a loop against production. While steering the pages in `next dev`, look at one page at a time; do not crawl the site.
@@ -24,7 +24,13 @@ It needs `@solumflow-app/crm-client` 0.31.0 or later: the `snapshot` command and
 
 Write the block below into the site, in this order. Use the site's own package manager in the commands (`npm`, `pnpm`, `yarn` or `bun`, from its lock file).
 
-1. **`.gitignore`**: add a line `.solumflow/` when it is not there yet.
+1. **`.gitignore`**: these three lines, in place of a line `.solumflow/` when that is there. The two files that are named belong to the repository: the release the branch builds, and the set-up of the client update.
+
+   ```gitignore
+   .solumflow/*
+   !.solumflow/release.json
+   !.solumflow/klantupdate.json
+   ```
 2. **`AGENTS.md`** at the root of the site:
    - not there: create it with only the block;
    - there, and it holds `<!-- solumflow:bouwregel -->`: replace everything from that line up to and including `<!-- /solumflow:bouwregel -->` with the block, so a second run never adds a second copy;
@@ -47,7 +53,7 @@ Deze site leest haar catalogus en CMS-inhoud uit SolumFlow met `@solumflow-app/c
 1. Haal de inhoud één keer op: `npx @solumflow-app/crm-client snapshot`. Dat schrijft `.solumflow/snapshot.json` en leest `SOLUMFLOW_URL` en `SOLUMFLOW_API_KEY` uit de omgeving.
 2. Bouw, start en test op deze machine met de kopie: `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json npm run build`, en zo ook voor `npm run start` en elke testrun.
 3. Faalt een build met "is not in the local copy", draai `snapshot` dan opnieuw (hij vraagt dan ook wat ontbrak) en bouw opnieuw. Zet `SOLUMFLOW_SNAPSHOT` niet uit om toch tegen de API te bouwen.
-4. `.solumflow/` blijft buiten git. De kopie toont prijzen van het moment dat ze gemaakt is: goed voor bouwen en testen, nooit voor de live site.
+4. De kopie in `.solumflow/` blijft buiten git; alleen `release.json` en `klantupdate.json` in die map horen erin. De kopie toont prijzen van het moment dat ze gemaakt is: goed voor bouwen en testen, nooit voor de live site.
 5. In CI eerst `snapshot`, dan `build`: één ronde per run. De live site (Vercel of een andere host) bouwt zonder kopie.
 6. Nooit een build in een lus tegen productie. Krijg je `rate_limited` of `temporarily_unavailable`, lees dan `details.help` in het antwoord (`error.help` in de SDK), wacht de seconden uit `Retry-After` en vraag niet meteen opnieuw.
 
