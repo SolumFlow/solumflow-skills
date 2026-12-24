@@ -12,6 +12,8 @@ Two kinds of work, and they stay apart:
 - **The code**, in the site's repository on this machine: the pages that read and draw the blocks, the menu, the preview page, the webhook. Built and run locally as any Next.js site.
 - **The content**, in SolumFlow: you write it through the MCP server **as drafts**. Nothing you do publishes. A person opens the page in SolumFlow and presses Publish.
 
+**You prepare, a person puts live**, and that goes for the code as much as for the content. On a site that is live, read `references/how-a-change-goes-live.md` before you change anything: it says which of three routes a change takes, and when even a merge to `main` is not yours to do.
+
 The person running this is often not a developer. Talk to them in their own language (usually Dutch) and in plain words.
 
 ## Step 0: is everything there?
@@ -59,7 +61,7 @@ The rules that hold everywhere:
 
 The site runs on this machine against SolumFlow (its dev environment or production, whichever the key is for).
 
-**Before the first build: building without the API.** A build asks for every page, the menu and the settings in every worker, and a build in a loop slows SolumFlow down for every other site. Follow `references/building-without-the-api.md`: put `.solumflow/` in `.gitignore`, write the block into the site's `AGENTS.md` (create the file when it is missing) and make `CLAUDE.md` point to it, take the copy with `npx @solumflow-app/crm-client snapshot`, and from then on build, start and test with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json`. A refusal for speed (`rate_limited`) means: read `details.help`, wait `Retry-After`, and do not ask again at once.
+**Before the first build: building without the API.** A build asks for every page, the menu and the settings in every worker, and a build in a loop slows SolumFlow down for every other site. Follow `references/building-without-the-api.md`: keep the copy out of git, write the block into the site's `AGENTS.md` (create the file when it is missing) and make `CLAUDE.md` point to it, take the copy with `npx @solumflow-app/crm-client snapshot`, and from then on build, start and test with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json`. A refusal for speed (`rate_limited`) means: read `details.help`, wait `Retry-After`, and do not ask again at once.
 
 Two things work differently in development:
 
@@ -90,7 +92,11 @@ Once the site is deployed (the address must be https and public):
 
 On a site that is not deployed yet, say that these come after the deploy.
 
-## Step 6: check and report
+## Step 6: a change to a site that is live
+
+Follow `references/how-a-change-goes-live.md`, and write its block into the site's `AGENTS.md`. In short: a change a visitor sees goes as a release the client approves (`cms_release_*`), a small change to the code is put live by the administrator, and so is an emergency repair. You make it ready and ask for it. You never put it live, not when asked and not in a hurry.
+
+## Step 7: check and report
 
 Run what the project already uses to check itself: the type check, the linter, the build. The build runs from the local copy: take it with `npx @solumflow-app/crm-client snapshot`, note how many requests it reports, and build with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json` in front. A build that stops on "is not in the local copy" means: run `snapshot` again, then build again. Check that `AGENTS.md` holds the block once and `CLAUDE.md` starts with `@AGENTS.md`. Fix what you broke. Open a page locally to see it drawn. Do not leave a server you started running.
 
@@ -99,6 +105,7 @@ Then report briefly, in the person's language:
 - which pages the site draws from SolumFlow, and which blocks have the site's own design;
 - which pages you wrote as drafts, each with its address, and the preview links;
 - that the site builds from a local copy, how many requests `snapshot` made, and that the rule is in the site's `AGENTS.md`;
+- of a change to a live site: what stands ready, where, and who puts it live. Never call it live because it is merged;
 - what still needs a person: publishing the drafts in SolumFlow, the keys in the hosting environment, the webhook and the preview address after deploy;
 - what the catalogue did not have, if anything.
 

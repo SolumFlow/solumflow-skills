@@ -45,6 +45,7 @@ You get the pull request from the automation (repository, number, title, body, m
 2. **Skip what the client does not need.** No message and no time when the pull request carries the label `geen-klantupdate`, or only changes tests, CI, tooling or dependencies (title starts with `chore`, `ci`, `test`, `build` or `deps`, or every changed file is of that kind). Say that you skipped it and why.
 3. **Write the message** in `language`, three to six sentences:
    - what the client sees or can do now, per change, in their words ("Op de contactpagina staat nu een kaart");
+   - merged is not always live: when the site's `AGENTS.md` says a merge to `main` does not go live, write that the change is ready and not on the site yet, not that the client can see it now;
    - nothing technical: no file names, branch names, commit hashes, library names;
    - nothing that is not in the pull request; no promises about what comes next unless the body says so;
    - no greeting line and no signature: it is posted in the person's name.
