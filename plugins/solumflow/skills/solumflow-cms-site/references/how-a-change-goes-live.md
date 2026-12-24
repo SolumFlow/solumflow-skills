@@ -11,7 +11,7 @@ So on a site that is live you never run `vercel --prod`, `vercel promote`, `verc
 
 It decides how far you may go, so find it out before the first change and write the answer in the site's `AGENTS.md` (the block below).
 
-- **Production builds wait.** SolumFlow has set up the site's dev environment (`dev.<the site's domain>`), **and the administrator confirmed that "Auto-assign Custom Production Domains" is off** in the Vercel project. The address alone proves nothing: it can be there while the setting is still on. A merge to `main` then makes a production build that waits, without the domain, until somebody puts it live in SolumFlow. You may merge to `main` once the project's own checks are green.
+- **Production builds wait.** SolumFlow has set up the site's dev environment (`dev.<the site's domain>`), **and the administrator confirmed that "Auto-assign Custom Production Domains" is off** in the Vercel project. The address alone proves nothing: it can be there while the setting is still on. A merge to `main` then makes a production build that waits, without the domain, until somebody puts it live in SolumFlow. You may merge to `main` once the project's own checks are green and no release is waiting there ("Direct", step 2).
 - **A merge goes live at once.** Any other site: the host gives every build of `main` the domain. **There a merge to `main`, or a push to it, is putting the change live, so you do neither.** Push a branch, open a pull request, and leave the merge to the person who manages the site.
 
 Not sure which of the two: ask the person who manages the site, and until they answer treat it as the second. A dev environment is set up by SolumFlow's administrator, not by you, and not at Vercel by hand.
@@ -30,7 +30,7 @@ Ask this first for every change, and say which one you take.
 
 ### With review
 
-Needs a website on SolumFlow's CMS, its dev environment, and the tools `cms_release_*` of the MCP server. Is one of them missing, say which. The change then goes as a pull request, and the content as ordinary drafts.
+Needs a website on SolumFlow's CMS, its dev environment, **production builds that wait** (the first of the two above), and the tools `cms_release_*` of the MCP server. Is one of them missing or not confirmed, say which, and do not start a release: step 5 would put unreviewed code live. The change then goes as a pull request that you leave open, and the content as ordinary drafts.
 
 1. Work on a branch and give the release the name of that branch: `cms_release_open` with a title the client understands ("Nieuwe assortimentpagina"). A website has one unfinished release at a time.
 2. Put `{ "branch": "<that name>" }` in `.solumflow/release.json` and commit it. It is the one file of the release that goes into git.
@@ -44,8 +44,8 @@ Needs a website on SolumFlow's CMS, its dev environment, and the tools `cms_rele
 ### Direct
 
 1. Make the change on a branch and run the project's checks.
-2. Production builds wait: merge it to `main`. A merge goes live at once: open the pull request and leave it.
-3. Is there a release that is not live yet and whose code is in `main`, whatever its status, also one the client sent back? Then a loose change would take that release live without the client's approval. Take the change along in the release, or wait. The same goes for a release that was rolled back: its code is still in `main`, so revert it there first.
+2. Before anything goes to `main`: does it hold the code of a release that is not live? That is any release that is not finished, whatever its status, also one the client sent back. **Then do not merge.** What waits on `main` goes live as a whole: the administrator would put the release live without the client's approval, and the client's approval would put your change live without anybody having looked at it. Take the change along in the release, or leave the pull request open until the release is live. Was the last release rolled back, its code is still in `main`: that is reverted there first.
+3. Production builds wait: merge it to `main`. A merge goes live at once: open the pull request and leave it.
 4. Ask the administrator to put it live, or to merge the pull request, with the message below.
 
 ### Emergency
@@ -53,7 +53,7 @@ Needs a website on SolumFlow's CMS, its dev environment, and the tools `cms_rele
 1. Is the site down or selling wrong, say first that the administrator can put the previous production build back. That needs no new code.
 2. Branch from the commit that is live, not from `main`: `main` may hold a release nobody approved. The administrator can see in the hosting which commit that is.
 3. Repair only what is broken, run the checks, push the branch, and ask the administrator to make a production build of it by hand in Vercel and put that one live in SolumFlow. SolumFlow does not make that build itself, and a pushed branch only gives a preview. Where a merge goes live at once, open a pull request to `main` and say that it is urgent.
-4. Bring the repair into `main` and `dev` afterwards, so the next release holds it. Where a merge goes live at once, that is a pull request again.
+4. Bring the repair into `main` and `dev` afterwards, so the next release holds it: without it, that release would put the fault back. This is the one change that may join a release already waiting on `main`; say so to the administrator. Where a merge goes live at once, it is a pull request again.
 
 ## Asking for it
 
@@ -92,7 +92,7 @@ Een AI zet op deze site een wijziging klaar en zet haar nooit zelf live, ook nie
 Een merge naar `main`:
 
 - gaat meteen live. Een AI pusht of merget daarom nooit naar `main`: zij opent een pull request en laat die staan.
-- gaat niet live: de productiebuild wacht tot iemand haar in SolumFlow live zet. Een AI mag mergen als de controles groen zijn, en vraagt daarna de beheerder.
+- gaat niet live: de productiebuild wacht tot iemand haar in SolumFlow live zet. Een AI mag mergen als de controles groen zijn en er op `main` geen release wacht die nog niet live is (ook geen teruggestuurde of teruggedraaide), en vraagt daarna de beheerder.
 
 Meld een wijziging pas als live wanneer zij op het adres van de site te zien is.
 <!-- /solumflow:livegang -->
