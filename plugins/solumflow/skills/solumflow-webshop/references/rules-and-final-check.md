@@ -50,7 +50,8 @@ Then:
 - `grep -rl "use client" app` and check that none of those files imports `@solumflow-app/crm-client/shop` or `@solumflow-app/crm-client/shop-route` (both are server only).
 - The add-to-cart button passes a `preview` to `addLine` and is not disabled on `pending`; the cart draws `adding` and shows the totals as being calculated while `calculating` is true.
 - On Vercel, `vercel.json` names `"regions": ["arn1"]`.
-- The site's `AGENTS.md` holds the block between `<!-- solumflow:bouwregel -->` and `<!-- /solumflow:bouwregel -->` once, `CLAUDE.md` starts with `@AGENTS.md`, and `.gitignore` names `.solumflow/` (`references/building-without-the-api.md`).
+- The site's `AGENTS.md` holds the block between `<!-- solumflow:bouwregel -->` and `<!-- /solumflow:bouwregel -->` once, `CLAUDE.md` starts with `@AGENTS.md`, and `.gitignore` holds the three lines of `references/building-without-the-api.md` and no line `.solumflow/`, which would keep `release.json` out of git.
+- On a shop that is live: `AGENTS.md` holds the block between `<!-- solumflow:livegang -->` and `<!-- /solumflow:livegang -->` once (`references/how-a-change-goes-live.md`).
 - Take the copy with `npx @solumflow-app/crm-client snapshot` and note how many requests it reports.
 - Run the project's build and its type check with the project's own package manager, the build with `SOLUMFLOW_SNAPSHOT=.solumflow/snapshot.json` in front of it. Both must pass. A build that stops on "is not in the local copy" means: run `snapshot` again, then build again; never unset the variable to build against SolumFlow.
 - Call `check_shop_readiness` and report the outcome. No blockers; every remaining warning is either fixed or named to the owner with the reason.

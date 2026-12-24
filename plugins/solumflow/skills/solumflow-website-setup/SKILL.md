@@ -94,6 +94,7 @@ Follow `references/placing-on-the-site.md` for the site's kind. The rules that h
 - **The cookie banner tag replaces two things.** It replaces the separate tracking script and the site's own Tag Manager snippet. Remove both when you place it, or Tag Manager loads twice. With the banner, do not place `CrmSiteTracking` at all. Add a "Cookie-instellingen" link in the footer that calls `window.solumConsent.open()`.
 - **Remove what the new part replaces,** but only after saying so in the plan: an old chat script, an old cookie banner, an old form embed.
 - **Content-Security-Policy:** if the site sends one, add the app's origin to `script-src`, `frame-src`, `connect-src` and `img-src`. Without that, the browser blocks every embed silently. The hosting order page also needs `https://js.stripe.com` in `script-src` and `frame-src`, and `https://api.stripe.com` in `connect-src`.
+- **On a site that is live you prepare, a person puts live.** Work on a branch and open a pull request; do not push or merge to `main`, because on many sites that goes live by itself. Never run `vercel --prod` or `vercel promote`. When the site's `AGENTS.md` has a block `solumflow:livegang`, that block decides.
 - Keep the site's own style. Match its components, file names and formatting. Put the form and the booking page on pages that already exist when there is a sensible one. Only make a new page (`/contact`, `/afspraak`) when there is none, and say so.
 
 ## Step 6: check and report
@@ -102,18 +103,18 @@ Run what the project already uses to check itself: the type check, the linter, t
 
 Then report briefly, in the person's language:
 
-- what is live now, and where on the site;
+- what is ready and where on the site, and whether it is live or waits for somebody to put it live;
 - what you changed in SolumFlow;
 - what still needs a person, such as a step in the app, deploying the site, or the chat's look;
 - one line on how to see it working.
 
 Example of a good closing report:
 
-> Klaar. Op je site staan nu:
+> Klaar om live te zetten. In pull request #14 staan voor je site:
 > - het contactformulier "Contact" op /contact;
 > - de chat, op elke pagina;
 > - de cookiebanner, met websitebezoek meten erachter: bezoek telt pas na toestemming.
 >
 > In SolumFlow heb ik de chatwidget "Websitechat" gepubliceerd en www.bakkerijdewit.nl toegevoegd aan de chat en aan het meten.
 >
-> Nog te doen: zet de site online. Daarna zie je een testbericht uit het formulier onder Contacten. Hoe de chat eruitziet stel je in onder Chat → Bouwer.
+> Nog te doen: laat de beheerder van je site de pull request mergen; dan staat het online. Daarna zie je een testbericht uit het formulier onder Contacten. Hoe de chat eruitziet stel je in onder Chat → Bouwer.
